@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>{{pokemon.name}} Detail</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #eef;
+      padding: 20px;
+      text-align: center;
+    }
+    .card {
+      background-color: white;
+      padding: 20px;
+      border-radius: 15px;
+      display: inline-block;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      margin-top: 20px;
+    }
+    img {
+      width: 150px;
+    }
+    .search-form {
+      margin-bottom: 20px;
+    }
+    input[type="text"] {
+      padding: 8px;
+      border-radius: 5px;
+      border: 1px solid #aaa;
+      width: 250px;
+    }
+    button {
+      padding: 8px 12px;
+      border: none;
+      background-color: #ffcc00;
+      border-radius: 5px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 🔍 Form pencarian berdasarkan ID -->
+  <div class="search-form">
+    <form id="searchForm">
+      <input type="text" id="pokemonId" placeholder="Masukkan ID Pokémon..." required />
+      <button type="submit">Cari</button>
+    </form>
+  </div>
+
+  <!-- 🧾 Kartu Detail Pokémon -->
+  {{#if pokemon}}
+  <div class="card">
+    <h1>{{pokemon.name}}</h1>
+    <img src="{{pokemon.image}}" alt="{{pokemon.name}}" />
+    <p><strong>Height:</strong> {{pokemon.details.height}}</p>
+    <p><strong>Weight:</strong> {{pokemon.details.weight}}</p>
+    <p><strong>Types:</strong> {{#each pokemon.details.types}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}</p>
+    <p><strong>Abilities:</strong> {{#each pokemon.details.abilities}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}</p>
+    <p><strong>Base Stats:</strong></p>
+    <ul style="list-style:none;">
+      <li>HP: {{pokemon.details.baseStats.hp}}</li>
+      <li>Attack: {{pokemon.details.baseStats.attack}}</li>
+      <li>Defense: {{pokemon.details.baseStats.defense}}</li>
+      <li>Sp. Atk: {{pokemon.details.baseStats.specialAttack}}</li>
+      <li>Sp. Def: {{pokemon.details.baseStats.specialDefense}}</li>
+      <li>Speed: {{pokemon.details.baseStats.speed}}</li>
+    </ul>
+    <a href="/pokemon/view">← Kembali ke Daftar</a>
+  </div>
+  {{/if}}
+
+  <!-- 🔁 Script untuk redirect berdasarkan ID -->
+  <script>
+    const form = document.getElementById('searchForm');
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const id = document.getElementById('pokemonId').value.trim();
+      if (id) {
+        window.location.href = `/pokemon/view/${id}`;
+      }
+    });
+  </script>
+
+</body>
+</html>

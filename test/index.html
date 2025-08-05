@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pokémon Collection</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f8ff;
+            padding: 20px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .header img {
+            width: 200px;
+        }
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .pokemon-card {
+            background: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            width: 180px;
+            margin: 10px;
+            text-align: center;
+            padding: 15px;
+            position: relative;
+        }
+        .pokemon-card img {
+            width: 100px;
+            height: auto;
+        }
+        .catch-button {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: #ffcc00;
+            border: none;
+            border-radius: 5px;
+            padding: 5px 10px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .pokemon-number {
+            font-size: 14px;
+            color: #777;
+        }
+        .catch-status {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        /* ===== Kotak notifikasi kuning ===== */
+        .alert-box {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: #ffeb3b;
+            color: #000;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,.25);
+            font-size: 14px;
+            line-height: 1.4;
+            white-space: pre-line;
+            z-index: 9999;
+            display: none;
+        }
+
+        /* ===== Overlay & spinner loading ===== */
+        #loading-overlay {
+            position: fixed;
+            inset: 0;                           /* top/left/right/bottom 0 */
+            background: rgba(0,0,0,0.4);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9998;                      /* di bawah alert */
+            display: none;
+        }
+        .loader {
+            width: 60px;
+            height: 60px;
+            border: 8px solid #f3f3f3;
+            border-top: 8px solid #ffcc00;      /* warna utama */
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0%   { transform: rotate(0deg);  }
+            100% { transform: rotate(360deg);}
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <img src="https://upload.wikimedia.org/wikipedia/en/thumb/5/51/Pok%C3%A9mon_logo.svg/1200px-Pok%C3%A9mon_logo.svg.png" alt="Pokémon">
+        <h1>Pokémon Collection</h1>
+    </div>
+
+    <div class="container" id="pokemon-container">
+        <!-- Kartu-kartu Pokémon -->
+        <div class="pokemon-card">
+            <button class="catch-button" onclick="catchPokemon('Bulbasaur', 'Grass/Poison', '0.7m', 'Overgrow', '64', 'Tackle, Vine Whip')">Catch</button>
+            <img src="https://img.pokemondb.net/artwork/large/bulbasaur.jpg" alt="Bulbasaur">
+            <h2>Bulbasaur</h2>
+            <p class="pokemon-number">#0001</p>
+        </div>
+        <div class="pokemon-card">
+            <button class="catch-button" onclick="catchPokemon('Ivysaur', 'Grass/Poison', '1.0m', 'Overgrow', '142', 'Tackle, Vine Whip')">Catch</button>
+            <img src="https://img.pokemondb.net/artwork/large/ivysaur.jpg" alt="Ivysaur">
+            <h2>Ivysaur</h2>
+            <p class="pokemon-number">#0002</p>
+        </div>
+        <div class="pokemon-card">
+            <button class="catch-button" onclick="catchPokemon('Venusaur', 'Grass/Poison', '2.0m', 'Overgrow', '236', 'Tackle, Solar Beam')">Catch</button>
+            <img src="https://img.pokemondb.net/artwork/large/venusaur.jpg" alt="Venusaur">
+            <h2>Venusaur</h2>
+            <p class="pokemon-number">#0003</p>
+        </div>
+        <div class="pokemon-card">
+            <button class="catch-button" onclick="catchPokemon('Charmander', 'Fire', '0.6m', 'Blaze', '62', 'Scratch, Ember')">Catch</button>
+            <img src="https://img.pokemondb.net/artwork/large/charmander.jpg" alt="Charmander">
+            <h2>Charmander</h2>
+            <p class="pokemon-number">#0004</p>
+        </div>
+        <div class="pokemon-card">
+            <button class="catch-button" onclick="catchPokemon('Charmeleon', 'Fire', '1.1m', 'Blaze', '142', 'Scratch, Flame Burst')">Catch</button>
+            <img src="https://img.pokemondb.net/artwork/large/charmeleon.jpg" alt="Charmeleon">
+            <h2>Charmeleon</h2>
+            <p class="pokemon-number">#0005</p>
+        </div>
+        <div class="pokemon-card">
+            <button class="catch-button" onclick="catchPokemon('Charizard', 'Fire/Flying', '1.7m', 'Blaze', '240', 'Flamethrower, Wing Attack')">Catch</button>
+            <img src="https://img.pokemondb.net/artwork/large/charizard.jpg" alt="Charizard">
+            <h2>Charizard</h2>
+            <p class="pokemon-number">#0006</p>
+        </div>
+    </div>
+
+    <div class="catch-status" id="catch-status">0 Pokémon Caught</div>
+
+    <!-- Overlay loading & spinner -->
+    <div id="loading-overlay">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Kotak notifikasi kuning -->
+    <div id="custom-alert" class="alert-box"></div>
+
+    <script>
+        let caughtPokemons = 0;
+
+        function catchPokemon(pokemonName, type, height, ability, experience, moves) {
+            // Tampilkan overlay loading
+            const overlay = document.getElementById('loading-overlay');
+            overlay.style.display = 'flex';
+
+            // Simulasi proses penangkapan (mis. 1 detik)
+            setTimeout(() => {
+                overlay.style.display = 'none';  // Sembunyikan loading
+
+                // Update jumlah Pokémon
+                caughtPokemons++;
+                document.getElementById('catch-status').innerText =
+                    `${caughtPokemons} Pokémon Caught`;
+
+                // Susun pesan detail
+                const message =
+                    `${pokemonName} has been caught!\n` +
+                    `Type: ${type}\n` +
+                    `Height: ${height}\n` +
+                    `Ability: ${ability}\n` +
+                    `Experience: ${experience}\n` +
+                    `Moves: ${moves}`;
+
+                showCustomAlert(message);        // Tampilkan detail
+            }, 1000); // 1000 ms = 1 detik (ubah sesuai selera)
+        }
+
+        function showCustomAlert(msg) {
+            const box = document.getElementById('custom-alert');
+            box.textContent = msg;
+            box.style.display = 'block';
+
+            clearTimeout(box._hideTimer);
+            box._hideTimer = setTimeout(() => {
+                box.style.display = 'none';
+            }, 3000);
+        }
+    </script>
+
+</body>
+</html>
